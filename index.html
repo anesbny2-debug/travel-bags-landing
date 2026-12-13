@@ -156,9 +156,9 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:30px 18px}
       <div><span>سعر الطقم × <span id="sq">1</span></span><span id="sp">1900 دج</span></div>
       <div class="t"><span>المجموع</span><span id="st">1900 دج</span></div>
     </div>
-    <div class="full"><button class="btn" id="submit" type="submit" style="width:100%">أرسل الطلب عبر واتساب</button></div>
+    <div class="full"><button class="btn" id="submit" type="submit" style="width:100%">تأكيد الطلب</button></div>
   </form>
-  <div class="ok" id="ok" role="status"><h2 style="color:#0f5a3a">تم استلام طلبك ✔</h2><p>سنتواصل معك على واتساب لتأكيد الطلب.</p><p style="margin-top:12px"><a class="btn" id="waBtn" href="#" target="_blank" rel="noopener">إذا لم يفتح واتساب، اضغط هنا</a></p></div>
+  <div class="ok" id="ok" role="status"><h2 style="color:#0f5a3a">تم استلام طلبك ✔</h2><p>سنتصل بك قريبا لتأكيد الطلب.</p><p id="waWrap" hidden style="margin-top:12px"><a class="btn" id="waBtn" href="#" target="_blank" rel="noopener">إذا لم يفتح واتساب، اضغط هنا</a></p></div>
 </section>
 
 <section>
@@ -177,6 +177,8 @@ footer{text-align:center;color:var(--muted);font-size:.85rem;padding:30px 18px}
 <script>
 /* ===== إعدادات: عدّلها قبل النشر ===== */
 const WHATSAPP_NUMBER = "213797733908";
+const TELEGRAM_TOKEN = "";    // توكن البوت من @BotFather (انظر README)
+const TELEGRAM_CHAT_ID = "";  // رقم المحادثة (Chat ID)
 const PRICE = 1900;
 /* ====================================== */
 
@@ -229,9 +231,15 @@ $("form").addEventListener("submit",async e=>{
   const d={name,phone,wilaya:f.wilaya.value,commune:f.commune.value.trim(),delivery:f.delivery.value,address:f.address.value.trim(),color:f.color.value,qty,total:PRICE*qty};
   const m=`طلب جديد\nالاسم: ${d.name}\nالهاتف: ${d.phone}\nالولاية: ${d.wilaya}\nالبلدية: ${d.commune}\nالتوصيل: ${d.delivery}\nالعنوان: ${d.address||"-"}\nاللون: ${d.color}\nالكمية: ${d.qty}\nالمجموع: ${d.total} دج`;
   const url="https://wa.me/"+WHATSAPP_NUMBER+"?text="+encodeURIComponent(m);
-  $("waBtn").href=url;
   f.hidden=true;$("ok").classList.add("show");$("ok").scrollIntoView({block:"center"});
-  window.open(url,"_blank");
+  if(TELEGRAM_TOKEN&&TELEGRAM_CHAT_ID){
+    // إرسال تلقائي إلى تيليغرام صاحب المتجر، والزبون يبقى في الصفحة
+    const tg=m.replace("طلب جديد","🛒 طلب جديد");
+    fetch("https://api.telegram.org/bot"+TELEGRAM_TOKEN+"/sendMessage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({chat_id:TELEGRAM_CHAT_ID,text:tg})}).catch(()=>{});
+  }else{
+    // بدون إعداد البوت: يفتح واتساب عند الزبون برسالة جاهزة
+    $("waBtn").href=url;$("waWrap").hidden=false;window.open(url,"_blank");
+  }
 });
 </script>
 </body>
